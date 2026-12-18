@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رادار: فخ المخترقين</title>
+<meta name="claude:search" content="لوحة عربية لمشروع أمن سيبراني تعرض هجمات حقيقية سجّلها فخ Honeypot من نوع Cowrie. فيها خريطة عالم ملونة حسب عدد الهجمات، وأكثر كلمات السر وأسماء المستخدمين، وتصنيف أوامر المهاجمين، وتوزيع الهجمات على ساعات اليوم. فيها تحدي يفحص كلمة سر محلياً، ولوحة لمحاولات زوار المعرض على فخ حي.">
+<style>:root[data-theme="dark"] .viz-root{color-scheme:dark;--page:#111111;--surface-1:#191919;--border:#2e2e2e;--text-primary:#efefef;--text-secondary:#9c9c9c;--s100:#0e3d7e;--s200:#0f4a96;--s300:#1757ac;--s400:#1b64be;--s500:#2370cd;--s600:#338ced;--s700:#84b9f3;--bar:#338ced;--live:#e76624;--empty:#262626}</style>
+<style>
+.viz-root{
+  color-scheme:light;
+  --page:#f6f6f4; --surface-1:#ffffff; --border:#e2e2df;
+  --text-primary:#191919; --text-secondary:#666666;
+  --s100:#cce3fd; --s200:#9dc8f7; --s300:#6aabf1; --s400:#338ced; --s500:#2370cd; --s600:#1757ac; --s700:#0e3d7e;
+  --bar:#257de0; --live:#f47230; --empty:#ececea;
+  --good:#0aac23; --critical:#dc3c3d;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --page:#111111; --surface-1:#191919; --border:#2e2e2e;
+    --text-primary:#efefef; --text-secondary:#9c9c9c;
+    --s100:#0e3d7e; --s200:#0f4a96; --s300:#1757ac; --s400:#1b64be; --s500:#2370cd; --s600:#338ced; --s700:#84b9f3;
+    --bar:#338ced; --live:#e76624; --empty:#262626;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif}
+.viz-root{background:var(--page);color:var(--text-primary);min-height:100vh;padding:24px;line-height:1.6}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:16px}
+header h1{margin:0;font-size:28px;font-weight:600}
+header p{margin:4px 0 0;color:var(--text-secondary);font-size:14px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card h2{margin:0 0 4px;font-size:18px;font-weight:600}
+.card .sub{margin:0 0 14px;color:var(--text-secondary);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi .label{color:var(--text-secondary);font-size:13px}
+.kpi .value{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#map svg{width:100%;height:auto;display:block}
+#map path.country{stroke:var(--surface-1);stroke-width:.5}
+#map path.country:hover{stroke:var(--text-primary);stroke-width:1}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);margin-top:8px}
+.legend .ramp{display:flex;height:10px;width:220px;border-radius:2px;overflow:hidden}
+.legend .ramp span{flex:1}
+.bars{display:grid;gap:6px}
+.bar-row{display:grid;grid-template-columns:130px 1fr 80px;align-items:center;gap:10px;font-size:14px}
+.bar-row .name{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row .track{height:14px}
+.bar-row .fill{height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+[dir=rtl] .bar-row .fill{border-radius:4px 0 0 4px;margin-right:0;margin-left:auto}
+.bar-row .num{font-variant-numeric:tabular-nums;color:var(--text-secondary);direction:ltr;text-align:left}
+.cat{display:grid;grid-template-columns:150px 1fr 80px;align-items:center;gap:10px;font-size:14px;padding:6px 0;border-top:1px solid var(--border)}
+.cat:first-child{border-top:0}
+.cat .tech{font-size:11px;color:var(--text-secondary)}
+.cat .ex{grid-column:1/-1;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hours svg{width:100%;height:auto;display:block}
+.tip{position:fixed;pointer-events:none;background:var(--text-primary);color:var(--surface-1);padding:6px 10px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .1s;z-index:10;white-space:nowrap}
+.challenge form{display:flex;gap:8px;flex-wrap:wrap}
+.challenge input{flex:1;min-width:200px;padding:10px 12px;font-size:16px;border:1px solid var(--border);border-radius:8px;background:var(--page);color:var(--text-primary);direction:ltr}
+.challenge button,.btn{padding:10px 18px;font-size:15px;border:0;border-radius:8px;background:var(--s500);color:#fff;cursor:pointer}
+.result{margin-top:12px;font-size:16px;min-height:1.6em}
+.result.bad{color:var(--critical)} .result.ok{color:var(--good)}
+.note{font-size:12px;color:var(--text-secondary)}
+.live-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--text-secondary);margin-left:6px}
+.dot.on{background:var(--good)}
+.feed{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;max-height:340px;overflow:auto}
+.feed li{display:grid;grid-template-columns:70px 1fr auto;gap:10px;font-size:14px;padding:6px 10px;border-radius:8px;background:var(--page)}
+.feed .who{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
+.feed .t{color:var(--text-secondary);font-variant-numeric:tabular-nums;direction:ltr}
+.badge{font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--border)}
+details summary{cursor:pointer;color:var(--text-secondary);font-size:13px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+td,th{padding:4px 8px;border-bottom:1px solid var(--border);text-align:right}
+td.n{font-variant-numeric:tabular-nums;direction:ltr;text-align:left}
+footer{font-size:12px;color:var(--text-secondary);text-align:center;padding:8px}
+@media (max-width:800px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.bar-row{grid-template-columns:100px 1fr 64px}.cat{grid-template-columns:110px 1fr 64px}}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <h1>رادار: فخ المخترقين</h1>
+    <p id="period">جاري تحميل البيانات…</p>
+  </header>
+
+  <section class="kpis" aria-label="أرقام رئيسية">
+    <div class="card kpi"><div class="label">محاولات دخول</div><div class="value" id="k-logins">–</div></div>
+    <div class="card kpi"><div class="label">اتصالات بالفخ</div><div class="value" id="k-sessions">–</div></div>
+    <div class="card kpi"><div class="label">دول هاجمت</div><div class="value" id="k-countries">–</div></div>
+    <div class="card kpi"><div class="label">أوامر كتبها المهاجمون</div><div class="value" id="k-commands">–</div></div>
+  </section>
+
+  <section class="card">
+    <h2>من وين أجت الهجمات؟</h2>
+    <p class="sub">عدد الاتصالات بالفخ حسب الدولة. الدولة تقريبية، لأنه كثير من الهجمات بتيجي من أجهزة مخترقة أو خوادم VPN.</p>
+    <div id="map" role="img" aria-label="خريطة العالم ملونة حسب عدد الهجمات"></div>
+    <div class="legend" id="legend"></div>
+    <details><summary>عرض الجدول: أكثر 20 دولة</summary><table id="country-table"><thead><tr><th>الدولة</th><th>الاتصالات</th></tr></thead><tbody></tbody></table></details>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>أكثر كلمات السر اللي جرّبوها</h2>
+      <p class="sub">لو كلمة سرك هون، المخترقين بيجربوها أول إشي.</p>
+      <div class="bars" id="top-passwords"></div>
+    </div>
+    <div class="card">
+      <h2>أكثر أسماء المستخدمين</h2>
+      <p class="sub">أسماء الحسابات الافتراضية بالأجهزة والراوترات هي الهدف الأول.</p>
+      <div class="bars" id="top-usernames"></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>شو عملوا بعد ما "دخلوا"؟</h2>
+      <p class="sub">تصنيف أوامر المهاجمين، مع رقم التقنية بإطار MITRE ATT&amp;CK.</p>
+      <div id="categories"></div>
+    </div>
+    <div class="card">
+      <h2>متى بيهاجموا؟</h2>
+      <p class="sub">الاتصالات حسب ساعة اليوم، بتوقيت الأردن. الهجمات آلية وما بتنام. الفراغ من 3 لـ 6:30 الصبح لأنه الفخ نفسه كان يطفي كل يوم بهالوقت.</p>
+      <div id="hours"></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card challenge">
+      <h2>تحدي كلمة السر</h2>
+      <p class="sub">اكتب كلمة سر وشوف إذا المخترقين جرّبوها على هالفخ، وإذا هي ضعيفة. لا تكتب كلمة سرك الحقيقية.</p>
+      <form id="pw-form" autocomplete="off">
+        <input id="pw" type="text" placeholder="مثلاً 123456" aria-label="كلمة السر للتجربة" maxlength="64" spellcheck="false" autocapitalize="off">
+        <button type="submit">افحص</button>
+      </form>
+      <div class="result" id="pw-result" role="status"></div>
+      <p class="note">الفحص بيصير على جهازك: بنحسب بصمة (SHA-256) للكلمة وبنقارنها بقائمة البصمات. كلمة السر ما بتطلع من جهازك.</p>
+    </div>
+    <div class="card">
+      <div class="live-head">
+        <h2><span class="dot" id="live-dot"></span>الفخ الحي: زوار المعرض</h2>
+        <span class="badge" id="live-count">0 محاولة</span>
+      </div>
+      <p class="sub" id="live-status">الفخ الحي غير متصل. هاي نسخة العرض فقط.</p>
+      <p class="note"><a href="trap.html" style="color:var(--s600)">افتح شاشة الهجوم</a></p>
+      <ul class="feed" id="feed"></ul>
+    </div>
+  </section>
+
+  <footer id="source"></footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+</div>
+
+<script src="d3.min.js"></script>
+<script src="topojson-client.min.js"></script>
+<script>
+"use strict";
+const fmt = n => Number(n).toLocaleString("en-US");
+const arName = (() => { let dn = null; try { dn = new Intl.DisplayNames(["ar"], {type:"region"}); } catch(e){}
+  return (code, fallback) => { if (!code || code === "--") return "غير معروف"; try { return (dn && dn.of(code)) || fallback; } catch(e){ return fallback; } }; })();
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const tip = document.getElementById("tip");
+function showTip(ev, text){ tip.textContent = text; tip.style.opacity = 1; tip.style.left = (ev.clientX + 12) + "px"; tip.style.top = (ev.clientY + 12) + "px"; }
+function hideTip(){ tip.style.opacity = 0; }
+
+function bars(container, rows, labelKey){
+  const box = document.getElementById(container); box.replaceChildren();
+  const max = Math.max(...rows.map(r => r.count), 1);
+  rows.forEach(r => {
+    const row = el("div", "bar-row");
+    const name = el("div", "name", r[labelKey] === "" ? "(فارغة)" : r[labelKey]);
+    name.title = r[labelKey];
+    const track = el("div", "track"); const fill = el("div", "fill");
+    fill.style.width = (100 * r.count / max) + "%"; track.appendChild(fill);
+    row.append(name, track, el("div", "num", fmt(r.count)));
+    row.addEventListener("mousemove", ev => showTip(ev, `${r[labelKey]}: ${fmt(r.count)} مرة`));
+    row.addEventListener("mouseleave", hideTip);
+    box.appendChild(row);
+  });
+}
+
+async function drawMap(countries){
+  const world = await fetch("countries-110m.json").then(r => r.json());
+  const feats = topojson.feature(world, world.objects.countries).features.filter(f => f.id !== "010");
+  const byNum = new Map(countries.filter(c => c.num).map(c => [String(c.num).padStart(3, "0"), c]));
+  const w = 960, h = 470;
+  const proj = d3.geoNaturalEarth1().fitSize([w, h], {type:"FeatureCollection", features: feats});
+  const path = d3.geoPath(proj);
+  const steps = ["--s100","--s200","--s300","--s400","--s500","--s600","--s700"];
+  const max = d3.max(countries, c => c.count) || 1;
+  const scale = d3.scaleQuantize().domain([0, Math.log10(max)]).range(steps);
+  const svg = d3.select("#map").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+  svg.selectAll("path").data(feats).join("path").attr("class", "country").attr("d", path)
+    .attr("fill", f => { const c = byNum.get(String(f.id)); return c ? `var(${scale(Math.log10(c.count))})` : "var(--empty)"; })
+    .on("mousemove", (ev, f) => { const c = byNum.get(String(f.id));
+      const nm = c ? arName(c.code, c.name) : (f.properties && f.properties.name) || "";
+      showTip(ev, c ? `${nm}: ${fmt(c.count)} اتصال` : `${nm}: ما في هجمات مسجلة`); })
+    .on("mouseleave", hideTip);
+  const lg = document.getElementById("legend"); lg.replaceChildren(el("span", "", "أقل"));
+  const ramp = el("div", "ramp"); steps.forEach(s => { const sp = el("span"); sp.style.background = `var(${s})`; ramp.appendChild(sp); });
+  lg.append(ramp, el("span", "", "أكثر (مقياس لوغاريتمي)"));
+  const tb = document.querySelector("#country-table tbody");
+  countries.slice(0, 20).forEach(c => { const tr = el("tr"); tr.append(el("td", "", arName(c.code, c.name)), el("td", "n", fmt(c.count))); tb.appendChild(tr); });
+}
+
+function drawHours(rows){
+  const counts = new Array(24).fill(0);
+  rows.forEach(r => { counts[(r.hour + 3) % 24] += r.count; });
+  const w = 560, h = 220, m = {t:10, r:10, b:28, l:10};
+  const x = d3.scaleBand().domain(d3.range(24)).range([m.l, w - m.r]).padding(0.15);
+  const y = d3.scaleLinear().domain([0, d3.max(counts) || 1]).nice().range([h - m.b, m.t]);
+  const svg = d3.select("#hours").append("svg").attr("viewBox", `0 0 ${w} ${h}`).attr("role", "img")
+    .attr("aria-label", "عدد الاتصالات حسب ساعة اليوم");
+  svg.append("line").attr("x1", m.l).attr("x2", w - m.r).attr("y1", h - m.b).attr("y2", h - m.b).attr("stroke", "var(--border)");
+  svg.selectAll("rect").data(counts).join("rect")
+    .attr("x", (d, i) => x(i)).attr("width", x.bandwidth()).attr("y", d => y(d)).attr("height", d => y(0) - y(d))
+    .attr("rx", 2).attr("fill", "var(--bar)")
+    .on("mousemove", (ev, d) => { const i = counts.indexOf(d); showTip(ev, `الساعة ${i}:00 — ${fmt(d)} اتصال`); })
+    .on("mouseleave", hideTip);
+  svg.selectAll("text").data([0, 6, 12, 18, 23]).join("text")
+    .attr("x", d => x(d) + x.bandwidth() / 2).attr("y", h - 8).attr("text-anchor", "middle")
+    .attr("font-size", 12).attr("fill", "var(--text-secondary)").text(d => `${d}:00`);
+}
+
+function drawCategories(cats){
+  const box = document.getElementById("categories"); box.replaceChildren();
+  const sorted = cats.filter(c => c.count > 0).sort((a, b) => b.count - a.count);
+  const max = Math.max(...sorted.map(c => c.count), 1);
+  sorted.forEach(c => {
+    const row = el("div", "cat");
+    const name = el("div"); name.append(el("div", "", c.label));
+    if (c.technique) name.append(el("div", "tech", c.technique));
+    const track = el("div", "track"); track.style.height = "14px";
+    const fill = el("div", "fill"); fill.style.height = "100%"; fill.style.background = "var(--bar)";
+    fill.style.borderRadius = "4px 0 0 4px"; fill.style.marginLeft = "auto"; fill.style.width = (100 * c.count / max) + "%";
+    track.appendChild(fill);
+    row.append(name, track, el("div", "num", fmt(c.count)));
+    if (c.examples && c.examples[0]) {
+      const ex = el("div", "ex", "مثال: "); const code = el("bdi", "", c.examples[0].command);
+      code.dir = "ltr"; ex.appendChild(code); ex.title = c.examples[0].command; row.appendChild(ex); }
+    box.appendChild(row);
+  });
+}
+
+let HASHES = {};
+async function sha256Hex(text){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+document.getElementById("pw-form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const input = document.getElementById("pw"); const out = document.getElementById("pw-result");
+  const val = input.value;
+  out.className = "result";
+  if (!val) { out.textContent = "اكتب كلمة سر أولاً."; return; }
+  if (!window.crypto || !crypto.subtle) { out.textContent = "المتصفح ما بيدعم الفحص الآمن هون."; return; }
+  const h = await sha256Hex(val);
+  const n = HASHES[h];
+  const weak = [];
+  if (/^[0-9]+$/.test(val)) weak.push("أرقام بس");
+  if (val.length < 10) weak.push("أقصر من 10 حروف");
+  if (/^(.)\1+$/.test(val)) weak.push("نفس الحرف مكرر");
+  if (n) { out.className = "result bad"; out.textContent = `⚠ المخترقين جرّبوا هاي الكلمة ${fmt(n)} مرة على هالفخ لحاله! غيّرها فوراً.`; }
+  else if (weak.length) { out.className = "result bad"; out.textContent = `⚠ ما انجربت على هالفخ بالذات، بس هي ضعيفة (${weak.join("، ")}). المخترقين عندهم قوائم فيها ملايين الكلمات، وبرامجهم بتجرب كل الأرقام القصيرة بدقايق.`; }
+  else { out.className = "result ok"; out.textContent = "✔ ما انجربت على هالفخ، وشكلها مش ضعيفة. بس هالفخ شاف 53 ألف كلمة بس، والمخترقين عندهم ملايين: الأفضل جملة طويلة مع تحقق بخطوتين."; }
+  input.value = "";
+});
+
+function maskPw(p){ if (!p) return "(فارغة)"; return p.length <= 2 ? "**" : p[0] + "*".repeat(Math.min(p.length - 1, 8)); }
+async function pollLive(){
+  const dot = document.getElementById("live-dot"), status = document.getElementById("live-status");
+  try {
+    const r = await fetch("api/live", {cache: "no-store"});
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    dot.classList.add("on"); status.textContent = "متصل. كل محاولة على الفخ بتطلع هون فوراً.";
+    document.getElementById("live-count").textContent = `${fmt(d.total_logins || 0)} محاولة`;
+    const feed = document.getElementById("feed"); feed.replaceChildren();
+    const catLabel = Object.fromEntries((window.CATS || []).map(c => [c.key, c.label]));
+    const items = (d.commands || []).map(c => ({ts: c.ts || "", who: "$ " + (c.input || ""), tag: catLabel[c.category] || "أمر"}))
+      .concat((d.recent || []).map(a => ({ts: a.ts || "", who: `${a.username || "?"} / ${maskPw(a.password)}`, tag: a.success ? "دخل الفخ" : "فشل"})))
+      .sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 20);
+    items.forEach(a => {
+      const li = el("li");
+      let hh = a.ts.slice(11, 19); try { const dt = new Date(a.ts); if (!isNaN(dt)) hh = dt.toLocaleTimeString("en-GB", {timeZone: "Asia/Amman"}); } catch(e){}
+      li.append(el("span", "t", hh), el("span", "who", a.who), el("span", "badge", a.tag));
+      feed.appendChild(li);
+    });
+    setTimeout(pollLive, 2000);
+  } catch(e) {
+    dot.classList.remove("on");
+    status.textContent = "الفخ الحي غير متصل. هاي نسخة العرض فقط.";
+    setTimeout(pollLive, 10000);
+  }
+}
+
+fetch("stats.json").then(r => r.json()).then(s => {
+  const t = s.totals;
+  document.getElementById("k-logins").textContent = fmt(t.login_attempts);
+  document.getElementById("k-sessions").textContent = fmt(t.sessions);
+  document.getElementById("k-countries").textContent = fmt(t.countries);
+  document.getElementById("k-commands").textContent = fmt(t.commands);
+  const from = (s.period.from || "").slice(0, 10), to = (s.period.to || "").slice(0, 10);
+  document.getElementById("period").textContent = `هجمات حقيقية سجّلها فخ Cowrie متصل بالإنترنت، من ${from} لـ ${to}.`;
+  document.getElementById("source").textContent =
+    "مصدر البيانات: مجموعة sweetie-data المنشورة على GitHub (رخصة MIT). تحديد الدول تقريبي من قاعدة GeoLite2. عناوين IP ما بتنعرض، وكلمات سر زوار المعرض بتنعرض مخفية.";
+  bars("top-passwords", s.top_passwords.filter(p => p.password.length >= 3).slice(0, 8), "password");
+  bars("top-usernames", s.top_usernames.slice(0, 8), "username");
+  drawCategories(s.categories);
+  window.CATS = s.categories;
+  drawHours(s.by_hour_utc);
+  HASHES = s.password_hashes || {};
+  return drawMap(s.countries);
+}).catch(() => { document.getElementById("period").textContent = "ما قدرنا نحمّل البيانات."; });
+pollLive();
+</script>
+</body>
+</html>

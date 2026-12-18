@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اخترقني إذا بتقدر</title>
+<meta name="claude:search" content="شاشة هجوم تفاعلية لمعرض أمن سيبراني: نافذة طرفية وهمية لسيرفر لينكس يحاول الزائر يخمّن اسم المستخدم وكلمة السر ويكتب أوامر. بالآخر بتكشفله إنه السيرفر فخ Honeypot وبتعرضله كل اللي سجّله الفخ عنه. شكلها مثل شاشة terminal سوداء جنب تعليمات بالعربي.">
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--panel:#161b22;--line:#30363d;--ink:#e6edf3;--mute:#8b949e;--green:#3fb950;--amber:#d29922;--red:#f85149;--blue:#58a6ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1200px;margin:0 auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px}
+h1{font-size:36px;line-height:1.1;margin:0 0 8px}
+.side p{color:var(--mute);margin:0 0 14px}
+.hint{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:15px}
+.hint b{color:var(--amber);font-weight:600}
+.mode{font-size:13px;color:var(--mute);margin-top:14px}
+.term{background:#000;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-height:520px}
+.bar{background:var(--panel);padding:8px 12px;display:flex;gap:6px;align-items:center;direction:ltr;font-size:13px;color:var(--mute)}
+.bar i{width:11px;height:11px;border-radius:50%;background:var(--line);display:inline-block}
+.screen{flex:1;padding:14px 16px;font:15px/1.5 ui-monospace,Consolas,"Courier New",monospace;direction:ltr;text-align:left;overflow:auto;white-space:pre-wrap;word-break:break-word;max-height:520px}
+.screen .ok{color:var(--green)} .screen .err{color:var(--red)} .screen .dim{color:var(--mute)}
+.inrow{display:flex;align-items:center;gap:6px;padding:0 16px 14px;direction:ltr;font:15px ui-monospace,Consolas,monospace}
+.inrow label{white-space:nowrap;color:var(--green)}
+.inrow input::placeholder{color:#6e7681;font-family:"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl}
+.inrow input{flex:1;background:transparent;border:0;outline:0;color:var(--ink);font:inherit;caret-color:var(--green);padding:6px 0}
+.inrow input:focus-visible{outline:1px dashed var(--line)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{min-height:44px;padding:10px 18px;font:inherit;font-size:15px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.primary{background:#238636;border-color:#2ea043}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.reveal{grid-column:1/-1;background:var(--panel);border:2px solid var(--amber);border-radius:12px;padding:24px}
+.reveal h2{font-size:32px;line-height:1.15;margin:0 0 8px;color:var(--amber)}
+.reveal .lead{font-size:18px;margin:0 0 18px}
+.log{display:grid;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.log .k{color:var(--mute);font-size:14px}
+.log code{font:14px ui-monospace,Consolas,monospace;direction:ltr;text-align:left;overflow-wrap:anywhere}
+.tag{font-size:13px;border-radius:12px;padding:2px 10px;border:1px solid var(--line);white-space:nowrap}
+.lesson{border-top:1px solid var(--line);padding-top:14px;color:var(--mute)}
+.lesson b{color:var(--ink)}
+[hidden]{display:none!important}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}h1{font-size:30px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="side" id="side">
+    <h1>اخترقني إذا بتقدر</h1>
+    <p>قدامك سيرفر حقيقي على الإنترنت، اسمه radar-srv. حاول تدخل عليه وتسيطر عليه، مثل ما بيعمل المخترقين.</p>
+    <div class="hint">
+      <p style="margin:0 0 6px"><b>تلميح:</b> المخترقين الحقيقيين بيبلّشوا بأسماء مثل <code dir="ltr">root</code> و<code dir="ltr">admin</code>، وكلمات سر مثل <code dir="ltr">123456</code>.</p>
+      <p style="margin:0">لما تدخل، جرّب أوامر مثل <code dir="ltr">whoami</code> و<code dir="ltr">ls</code> و<code dir="ltr">uname -a</code>.</p>
+    </div>
+    <p class="mode" id="mode"></p>
+    <p class="mode">لا تكتب كلمة سرك الحقيقية.</p>
+    <div class="btns"><button type="button" id="done" hidden>خلصت، شو صار؟</button></div>
+  </section>
+
+  <section class="term" aria-label="نافذة السيرفر">
+    <div class="bar"><i></i><i></i><i></i><span>ssh radar-srv</span></div>
+    <div class="screen" id="screen" aria-live="polite"></div>
+    <form class="inrow" id="form" autocomplete="off">
+      <label for="cmd" id="prompt">login:</label>
+      <input id="cmd" maxlength="200" spellcheck="false" autocapitalize="off" autocomplete="off">
+    </form>
+  </section>
+
+  <section class="reveal" id="reveal" hidden>
+    <h2>مسكناك! هاد السيرفر فخ</h2>
+    <p class="lead">ما في سيرفر حقيقي. إنت كنت جوا <b>Honeypot</b>، وهو سيرفر وهمي معمول عشان المخترقين يدخلوه، وكل إشي عملته انسجّل:</p>
+    <ul class="log" id="log"></ul>
+    <p class="lesson"><b>هيك بالضبط بنصطاد المخترقين الحقيقيين.</b> الفخ بيعطيهم كلمة سر سهلة، بيخليهم يفكروا إنهم دخلوا، وبيسجّل كل أساليبهم. وكلمات السر اللي جرّبتها هي نفسها اللي بيجربوها على الراوترات والكاميرات بالمحلات. <b>غيّر كلمة السر الافتراضية بأي جهاز عندك.</b></p>
+    <div class="btns"><button type="button" class="primary" id="again">زائر جديد</button></div>
+  </section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const screen = $("screen"), form = $("form"), input = $("cmd"), prompt = $("prompt");
+const WEAK = ["123456","admin","root","password","1234","12345","12345678","123456789","user","support","123","toor","pass","test","1111","111111","0000","000000","admin123"];
+const CATS = [
+  ["download","تنزيل برنامج خبيث",/\b(wget|curl|tftp|ftpget|scp)\b|https?:\/\//i],
+  ["persistence","زرع باب خلفي",/authorized_keys|crontab\s+(?!-l)|useradd|adduser|\bpasswd\b|chpasswd/i],
+  ["evasion","إخفاء الآثار",/history\s+-c|unset\s+HISTFILE|rm\s+-rf/i],
+  ["recon","استطلاع الجهاز",/\b(uname|whoami|id|ls|pwd|hostname|ps|cat|ifconfig|netstat|w|nproc|free|df|uptime)\b/i]
+];
+const OUT = {
+  "whoami":"root", "id":"uid=0(root) gid=0(root) groups=0(root)", "pwd":"/root", "hostname":"radar-srv",
+  "uname":"Linux", "uname -a":"Linux radar-srv 5.15.0-91-generic #101-Ubuntu SMP x86_64 GNU/Linux",
+  "ls":"backup.tar.gz  notes.txt  wallet.dat", "ls -la":"drwx------ 4 root root 4096 Jan 10 09:12 .\n-rw-r--r-- 1 root root 1832 Jan  9 22:01 backup.tar.gz\n-rw-r--r-- 1 root root  211 Jan  9 22:04 notes.txt\n-rw------- 1 root root  512 Jan  8 17:40 wallet.dat",
+  "cat notes.txt":"server password reminder: change before launch!!", "cat wallet.dat":"cat: wallet.dat: Permission denied",
+  "cat /etc/passwd":"root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nadmin:x:1000:1000:admin:/home/admin:/bin/bash",
+  "nproc":"8", "free -m":"              total   used   free\nMem:          15983   2311  13672",
+  "ps":"  PID TTY          TIME CMD\n 1204 pts/0    00:00:00 bash\n 1290 pts/0    00:00:00 ps",
+  "help":"GNU bash, version 5.1.16. Type a command."
+};
+let session = "", stage = "login", user = "", tries = 0, events = [], cmds = 0, online = null;
+
+function newSession(){ const a = new Uint8Array(8); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2,"0")).join(""); }
+function print(text, cls){ const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = text; screen.appendChild(d); screen.scrollTop = screen.scrollHeight; }
+const HINTS = {login: "اسم المستخدم، مثلاً root", password: "كلمة السر، مثلاً 123456", shell: "اكتب أمر، مثلاً whoami أو ls"};
+function setPrompt(text, secret){ prompt.textContent = text; input.type = secret ? "password" : "text"; input.value = ""; input.placeholder = HINTS[stage] || ""; input.focus(); }
+function category(c){ for (const [k, label, re] of CATS) if (re.test(c)) return label; return "أمر آخر"; }
+function shellPrompt(){ const u = /^[a-z_][a-z0-9_-]{0,31}$/.test(user) ? user : "user"; return u + "@radar-srv:~" + (u === "root" ? "#" : "$"); }
+function mask(p){ if (!p) return "(فارغة)"; return p.length <= 2 ? "**" : p[0] + "*".repeat(Math.min(p.length - 1, 8)); }
+
+async function api(path, body){
+  if (online === false) return null;
+  try {
+    const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), cache:"no-store"});
+    if (!r.ok) throw new Error(r.status);
+    online = true; return await r.json();
+  } catch(e) { online = false; $("mode").textContent = "وضع تجربة: المحاولات ما بتنحفظ ولا بتطلع على الشاشة الكبيرة."; return null; }
+}
+
+function start(){
+  session = newSession(); stage = "login"; user = ""; tries = 0; events = []; cmds = 0;
+  screen.replaceChildren(); $("reveal").hidden = true; $("done").hidden = true; form.hidden = false;
+  print("Ubuntu 22.04.3 LTS radar-srv", "dim"); print("");
+  setPrompt("login:", false);
+}
+
+form.addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const val = input.value;
+  if (stage === "login") {
+    if (!val.trim()) { print("login:"); return; }
+    user = val.slice(0, 64); print("login: " + user); stage = "password"; setPrompt("Password:", true); return;
+  }
+  if (stage === "password") {
+    const pw = val.slice(0, 64); tries++;
+    print("Password:");
+    const res = await api("api/attempt", {session, username:user, password:pw});
+    const ok = res ? !!res.success : (WEAK.includes(pw) || tries >= 3);
+    events.push({kind:"login", user, pw, ok});
+    if (!ok) { print("Login incorrect", "err"); print(""); stage = "login"; setPrompt("login:", false); return; }
+    print("Welcome to Ubuntu 22.04.3 LTS (GNU/Linux 5.15.0-91-generic x86_64)", "ok");
+    print("Last login: Fri Jan  9 22:04:11 2027 from 10.0.0.12", "dim"); print("");
+    stage = "shell"; $("done").hidden = false; setPrompt(shellPrompt(), false); return;
+  }
+  if (stage === "shell") {
+    const c = val.trim().slice(0, 200);
+    print(shellPrompt() + " " + c);
+    if (!c) { setPrompt(shellPrompt(), false); return; }
+    cmds++; events.push({kind:"cmd", c, cat:category(c)});
+    api("api/command", {session, input:c});
+    const name = c.split(/\s+/)[0];
+    if (c === "exit" || c === "logout") return reveal();
+    if (c === "whoami") print(user);
+    else if (c === "id") print(user === "root" ? OUT.id : `uid=1000(${user}) gid=1000(${user}) groups=1000(${user}),27(sudo)`);
+    else if (c === "pwd") print(user === "root" ? "/root" : "/home/" + user);
+    else if (OUT[c] !== undefined) print(OUT[c]);
+    else if (/^(wget|curl)\b/.test(name)) { print("Connecting... connected."); print("HTTP request sent, awaiting response... 200 OK"); print("Saving to: 'x.sh'  [=======>] 100%"); }
+    else if (name === "cd" || name === "echo" || name === "export" || name === "history") { if (name === "echo") print(c.slice(5)); }
+    else print("bash: " + name + ": command not found");
+    if (cmds >= 5) return setTimeout(reveal, 700);
+    setPrompt(shellPrompt(), false);
+  }
+});
+
+function reveal(){
+  stage = "done"; input.value = ""; input.blur(); form.hidden = true;
+  const log = $("log"); log.replaceChildren();
+  events.forEach(e => {
+    const li = document.createElement("li");
+    const k = document.createElement("span"); k.className = "k";
+    const code = document.createElement("code");
+    const tag = document.createElement("span"); tag.className = "tag";
+    if (e.kind === "login") { k.textContent = "محاولة دخول"; code.textContent = e.user + " / " + mask(e.pw); tag.textContent = e.ok ? "دخل الفخ" : "فشل"; }
+    else { k.textContent = "أمر"; code.textContent = e.c; tag.textContent = e.cat; }
+    li.append(k, code, tag); log.appendChild(li);
+  });
+  $("reveal").hidden = false; $("reveal").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+$("done").addEventListener("click", reveal);
+$("again").addEventListener("click", () => { start(); window.scrollTo({top:0}); });
+document.querySelector(".term").addEventListener("click", () => { if (stage !== "done") input.focus(); });
+start();
+}
+</script>
+</body>
+</html>
